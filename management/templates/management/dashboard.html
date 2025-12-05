@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="fw-bold text-dark">📊 Yönetim Paneli Dashboard</h1>
+    <span class="text-muted">Hoş geldiniz, {{ request.user.username }}</span>
+</div>
+
+{# 1. İSTATİSTİK KARTLARI (Görev: Basit Kartlar) #}
+<div class="row mb-5">
+    
+    {# Toplam Kargo Kartı #}
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-4 border-warning h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted fw-bold">Toplam Kargo Sayısı</h5>
+                <h1 class="display-4 fw-bolder">{{ toplam_kargo }}</h1>
+                <small class="text-secondary">Veritabanındaki tüm kargolar</small>
+            </div>
+        </div>
+    </div>
+
+    {# Teslim Edilen Kargo Kartı #}
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-4 border-success h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted fw-bold">Teslim Edilen</h5>
+                <h1 class="display-4 fw-bolder">{{ teslim_edilen }}</h1>
+                <small class="text-success">Başarıyla tamamlanan gönderiler</small>
+            </div>
+        </div>
+    </div>
+
+    {# Aktif Ticket Kartı #}
+    <div class="col-md-4">
+        <div class="card shadow-sm border-start border-4 border-danger h-100">
+            <div class="card-body">
+                <h5 class="card-title text-muted fw-bold">Aktif Destek Talebi</h5>
+                <h1 class="display-4 fw-bolder">{{ aktif_ticket }}</h1>
+                <small class="text-danger">Yanıt bekleyen ticket sayısı</small>
+                <div class="progress mt-2" role="progressbar" style="height: 5px;">
+                  <div class="progress-bar bg-danger" style="width: {{ aktif_ticket_yuzde|floatformat:0 }}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="row">
+    
+    {# 2. KARGO YÖNETİMİ LİSTESİ (Görev: Tablo Görünümü) #}
+    <div class="col-md-6">
+        <h3 class="mb-3 fw-bold text-primary">📦 Son Eklenen Kargolar</h3>
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>Takip No</th>
+                            <th>Alıcı</th>
+                            <th>Durum</th>
+                            <th>Eylem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cargo in son_kargolar %}
+                        <tr>
+                            <td>{{ cargo.takip_no }}</td>
+                            <td>{{ cargo.alici }}</td>
+                            <td><span class="badge {% if cargo.durum == 'TESLIM' %}bg-success{% elif cargo.durum == 'DAGITIMDA' %}bg-primary{% else %}bg-warning text-dark{% endif %}">{{ cargo.get_durum_display }}</span></td>
+                            <td><a href="{% url 'admin:cargoposts_cargo_change' cargo.pk %}" class="btn btn-sm btn-outline-dark">Yönet</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">Henüz kargo kaydı yok.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'admin:cargoposts_cargo_changelist' %}" class="btn btn-sm btn-link">Tüm Kargoları Gör →</a>
+            </div>
+        </div>
+    </div>
+
+    {# 3. TICKET YÖNETİMİ LİSTESİ (Görev: Tablo Görünümü) #}
+    <div class="col-md-6">
+        <h3 class="mb-3 fw-bold text-danger">🎫 Açık Destek Talepleri</h3>
+        <div class="card shadow-sm">
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th>ID</th>
+                            <th>Konu</th>
+                            <th>E-posta</th>
+                            <th>Durum</th>
+                            <th>Eylem</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for ticket in son_ticketler %}
+                        <tr>
+                            <td>{{ ticket.id }}</td>
+                            <td>{{ ticket.get_konu_display }}</td>
+                            <td>{{ ticket.email }}</td>
+                            <td><span class="badge {% if ticket.durum == 'ACIK' %}bg-danger{% elif ticket.durum == 'BEKLEMEDE' %}bg-warning text-dark{% else %}bg-success{% endif %}">{{ ticket.get_durum_display }}</span></td>
+                            <td><a href="{% url 'admin:cargoposts_ticket_change' ticket.pk %}" class="btn btn-sm btn-outline-dark">Yanıtla</a></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="5" class="text-center text-muted">Açık ticket kaydı yok.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div class="card-footer text-end">
+                <a href="{% url 'admin:cargoposts_ticket_changelist' %}" class="btn btn-sm btn-link">Tüm Ticketları Gör →</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

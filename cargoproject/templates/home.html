@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Fast Kargo - Ana Sayfa{% endblock %}
+
+{% block menu %}
+{{ block.super }}
+{% endblock %}
+
+{% block content %}
+
+<div class="row align-items-center">
+
+    <div class="col-md-7">
+        <h1 class="fw-bold">Türkiye’nin En Hızlı Kargo Servisi</h1>
+        <p class="text-muted fs-5">
+            24 saat içinde teslimat, uygun fiyat ve güvenli lojistik.
+        </p>
+
+        <a href="{% url 'cargo_create' %}" class="btn btn-warning btn-lg fw-bold">Gönderi Oluştur</a>
+    </div>
+
+    <div class="col-md-5">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <h4 class="card-title">Kargo Takip</h4>
+                <p class="text-muted">Takip numaranızı girin.</p>
+
+               <form method="post">
+    {% csrf_token %}
+    <div class="input-group mb-2">
+        <input type="text" name="takip_no" class="form-control" placeholder="FK123456789TR" required>
+        <button class="btn btn-warning fw-bold" type="submit">Takip Et</button>
+    </div>
+</form>
+
+            </div>
+        </div>
+    </div>
+
+</div>
+
+{% endblock %}
